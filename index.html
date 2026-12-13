@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f0d">
+  <meta name="description" content="Forge — a private, local-first leveling system for fat loss, strength and daily consistency.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Forge">
+  <title>Forge — Personal Leveling System</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">F</div>
+        <div>
+          <h1>FORGE</h1>
+          <p>PERSONAL LEVELING SYSTEM</p>
+        </div>
+      </div>
+      <div class="streak-pill" id="streakPill" title="Daily logging streak">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.8 3.2 5.8 5.4 5.8 9.1A5.8 5.8 0 0 1 12 17a5.8 5.8 0 0 1-5.8-5.9C6.2 7.5 10.2 5.2 12 2Z"/><path d="M12 21c-2.4 0-4.3-1.7-4.3-4 0-1.8 1.1-3 2.5-4.3.5 1.3 1.4 2 2.5 2.3-.2-1.7.3-3.1 1.5-4.3.4 1.9 2.1 3.1 2.1 5.4 0 2.7-1.6 4.9-4.3 4.9Z"/></svg>
+        <span id="streakCount">0</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="view active" data-view="today" id="view-today"></section>
+      <section class="view" data-view="train" id="view-train"></section>
+      <section class="view" data-view="progress" id="view-progress"></section>
+      <section class="view" data-view="me" id="view-me"></section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-nav="today">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3V10.5Z"/><path d="M9 21v-6h6v6"/></svg>
+        <span>Today</span>
+      </button>
+      <button class="nav-btn" data-nav="train">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>
+        <span>Train</span>
+      </button>
+      <button class="nav-btn" data-nav="progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>Progress</span>
+      </button>
+      <button class="nav-btn" data-nav="me">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4 3.4-6 8-6s7.3 2 8 6"/></svg>
+        <span>Me</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="modal-root" class="modal-root" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-grab" aria-hidden="true"></div>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="modal-eyebrow">FORGE</p>
+          <h2 id="modal-title">Log</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot" id="modal-foot"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/core.js" defer></script>
+  <script src="./js/game.js" defer></script>
+  <script src="./js/workouts.js" defer></script>
+  <script src="./js/photos.js" defer></script>
+  <script src="./js/charts.js" defer></script>
+  <script src="./js/ui-render.js" defer></script>
+  <script src="./js/modals.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
