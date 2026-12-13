@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0f0d">
-  <meta name="description" content="Forge — a private, local-first leveling system for fat loss, strength and daily consistency.">
+  <meta name="description" content="Forge — a private, local-first leveling system for fat loss, strength, worship and daily consistency.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Forge">
@@ -32,6 +32,7 @@
 
     <main id="main">
       <section class="view active" data-view="today" id="view-today"></section>
+      <section class="view" data-view="deen" id="view-deen"></section>
       <section class="view" data-view="train" id="view-train"></section>
       <section class="view" data-view="progress" id="view-progress"></section>
       <section class="view" data-view="me" id="view-me"></section>
@@ -41,6 +42,10 @@
       <button class="nav-btn active" data-nav="today">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3V10.5Z"/><path d="M9 21v-6h6v6"/></svg>
         <span>Today</span>
+      </button>
+      <button class="nav-btn" data-nav="deen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 21v-7h12v7M9 14V9a3 3 0 0 1 6 0v5M12 3v2M5 5l1.5 1.5M19 5l-1.5 1.5"/></svg>
+        <span>Deen</span>
       </button>
       <button class="nav-btn" data-nav="train">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>
@@ -83,6 +88,7 @@
   <script src="./js/photos.js" defer></script>
   <script src="./js/charts.js" defer></script>
   <script src="./js/sync.js" defer></script>
+  <script src="./js/deen.js" defer></script>
   <script src="./js/ui-render.js" defer></script>
   <script src="./js/modals.js" defer></script>
   <script src="./js/app.js" defer></script>

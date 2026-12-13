@@ -97,6 +97,35 @@ async function pushRemoteState(key) {
   return response.json();
 }
 
+function mergeDeen(left, right) {
+  const base = defaultDeen();
+  const a = left || {};
+  const b = right || {};
+  const aTime = Number(a.updatedAt) || 0;
+  const bTime = Number(b.updatedAt) || 0;
+  const newer = bTime > aTime ? b : a;
+  const merged = {
+    ...base,
+    ...a,
+    ...b,
+    ...newer,
+    updatedAt: Math.max(aTime, bTime)
+  };
+  merged.prayers = {
+    ...base.prayers,
+    ...(a.prayers || {}),
+    ...(b.prayers || {}),
+    ...(newer.prayers || {})
+  };
+  merged.character = {
+    ...base.character,
+    ...(a.character || {}),
+    ...(b.character || {}),
+    ...(newer.character || {})
+  };
+  return merged;
+}
+
 function mergeDay(left, right) {
   if (!left) return right;
   if (!right) return left;
@@ -123,6 +152,7 @@ function mergeDay(left, right) {
   else result.notes = leftNotes ? left.notes : right.notes || '';
   if (left.workout && right.workout) result.workout = newer.workout;
   else result.workout = left.workout || right.workout || null;
+  result.deen = mergeDeen(left.deen, right.deen);
   return result;
 }
 

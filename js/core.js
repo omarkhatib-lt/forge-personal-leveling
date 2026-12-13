@@ -15,7 +15,17 @@ const DEFAULT_PROFILE = {
   stepTarget: 8000,
   waterTarget: 3,
   sleepTarget: 7,
-  trainingPhase: 'foundation'
+  trainingPhase: 'foundation',
+  prayerCity: '',
+  prayerCountry: '',
+  prayerLat: null,
+  prayerLon: null,
+  prayerLabel: '',
+  prayerMethod: 3,
+  asrSchool: 0,
+  quranTarget: 4,
+  dhikrTarget: 100,
+  ramadanMode: false
 };
 
 const RANKS = [
@@ -194,6 +204,58 @@ function saveState() {
   }
 }
 
+function defaultDeen() {
+  return {
+    prayers: {
+      fajr: { done: false, jamaah: false },
+      dhuhr: { done: false, jamaah: false },
+      asr: { done: false, jamaah: false },
+      maghrib: { done: false, jamaah: false },
+      isha: { done: false, jamaah: false }
+    },
+    quranPages: null,
+    quranNote: '',
+    dhikrMorning: false,
+    dhikrEvening: false,
+    dhikrSleep: false,
+    dhikrCount: 0,
+    sadaqah: false,
+    sadaqahAmount: null,
+    fasting: false,
+    fastingType: '',
+    study: false,
+    masjid: false,
+    jumuah: false,
+    taraweeh: false,
+    halal: false,
+    fajrWake: false,
+    character: {
+      honesty: false,
+      patience: false,
+      anger: false,
+      parents: false,
+      tongue: false
+    },
+    reflection: '',
+    intention: '',
+    updatedAt: 0
+  };
+}
+
+function ensureDeen(day) {
+  if (!day.deen || typeof day.deen !== 'object') day.deen = defaultDeen();
+  const base = defaultDeen();
+  day.deen.prayers = { ...base.prayers, ...(day.deen.prayers || {}) };
+  day.deen.character = { ...base.character, ...(day.deen.character || {}) };
+  return day.deen;
+}
+
+function touchDeen(day) {
+  const deen = ensureDeen(day);
+  deen.updatedAt = Date.now();
+  day.updatedAt = Date.now();
+}
+
 function ensureDay(date = todayKey()) {
   if (!state.days[date]) {
     state.days[date] = {
@@ -208,9 +270,11 @@ function ensureDay(date = todayKey()) {
       bodyFat: null,
       notes: '',
       workout: null,
+      deen: defaultDeen(),
       updatedAt: Date.now()
     };
   }
+  ensureDeen(state.days[date]);
   return state.days[date];
 }
 
@@ -220,12 +284,27 @@ function allDays() {
     .sort((left, right) => left.date.localeCompare(right.date));
 }
 
+function hasDeenLog(day) {
+  if (!day || !day.deen) return false;
+  const deen = day.deen;
+  return Object.values(deen.prayers || {}).some((prayer) => prayer && prayer.done) ||
+    Number(deen.quranPages) > 0 ||
+    Number(deen.dhikrCount) > 0 ||
+    deen.dhikrMorning || deen.dhikrEvening || deen.dhikrSleep ||
+    deen.sadaqah || deen.fasting || deen.study || deen.masjid || deen.jumuah || deen.taraweeh ||
+    deen.halal || deen.fajrWake ||
+    Object.values(deen.character || {}).some(Boolean) ||
+    Boolean(deen.reflection && deen.reflection.trim()) ||
+    Boolean(deen.intention && deen.intention.trim());
+}
+
 function hasLog(date) {
   const day = state.days[date];
   if (!day) return false;
   return ['weight', 'calories', 'protein', 'steps', 'water', 'sleep', 'waist', 'bodyFat'].some(
     (key) => day[key] !== null && day[key] !== undefined && day[key] !== ''
-  ) || Boolean(day.workout && day.workout.completed) || Boolean(day.notes && day.notes.trim());
+  ) || Boolean(day.workout && day.workout.completed) || hasDeenLog(day) ||
+    Boolean(day.notes && day.notes.trim());
 }
 
 function computeStreak() {

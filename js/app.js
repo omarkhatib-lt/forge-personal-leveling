@@ -10,7 +10,17 @@ function switchView(view) {
     element.classList.toggle('active', element.dataset.nav === view);
   });
   window.scrollTo({ top: 0, behavior: 'auto' });
-  if (view === 'progress') requestAnimationFrame(drawProgressCharts);
+  if (view === 'today') renderToday();
+  if (view === 'deen') {
+    renderDeen();
+    if (prayerLocationReady()) ensurePrayerTimes();
+  }
+  if (view === 'train') renderTrain();
+  if (view === 'progress') {
+    renderProgress();
+    requestAnimationFrame(drawProgressCharts);
+  }
+  if (view === 'me') renderMe();
 }
 
 async function handleAction(action, element) {
@@ -71,6 +81,28 @@ async function handleAction(action, element) {
       break;
     case 'disable-cloud':
       disableCloudSync();
+      break;
+    case 'prayer-toggle':
+      togglePrayer(element.dataset.prayer);
+      break;
+    case 'prayer-jamaah':
+      toggleJamaah(element.dataset.prayer);
+      break;
+    case 'dhikr-add':
+      adjustDhikr(Number(element.dataset.amount) || 1);
+      break;
+    case 'dhikr-reset':
+      resetDhikr();
+      break;
+    case 'deen-settings':
+      openPrayerSettingsModal();
+      break;
+    case 'deen-refresh':
+      await ensurePrayerTimes(true);
+      notify('Prayer times refreshed.');
+      break;
+    case 'use-my-location':
+      useMyLocationForPrayer();
       break;
     default:
       break;
@@ -177,8 +209,18 @@ function bindEvents() {
 
 function init() {
   bindEvents();
+  hydratePrayerCache();
   renderAll();
   switchView('today');
+  if (prayerLocationReady()) {
+    setTimeout(() => ensurePrayerTimes(), 700);
+  }
+  setInterval(() => {
+    updateDeenClocks();
+    if (prayerState.data && prayerState.key !== prayerCacheKey()) {
+      ensurePrayerTimes(true);
+    }
+  }, 30000);
   if (!state.initialized) {
     setTimeout(() => openSetupModal(), 320);
   }

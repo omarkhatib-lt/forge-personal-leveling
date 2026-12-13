@@ -3,6 +3,7 @@
 function renderAll() {
   renderHeader();
   renderToday();
+  renderDeen();
   renderTrain();
   renderProgress();
   renderMe();
@@ -196,6 +197,7 @@ function renderToday() {
   target.innerHTML = `
     <div class="stack">
       ${levelCardHTML()}
+      ${deenTodayCardHTML()}
       <div class="section-head">
         <h3>Quick log</h3>
         <button class="btn btn-small btn-ghost" type="button" data-log="checkin">Full check-in</button>
@@ -211,6 +213,7 @@ function renderToday() {
       <p class="about">Every logged set, quest, personal record and boss adds XP. Your data is local-first; cloud copy is optional and encrypted.</p>
     </div>
   `;
+  updateDeenClocks();
 }
 
 function renderTrain() {
@@ -535,6 +538,7 @@ function renderMe() {
           ${settingsRow('Sleep', 'Nightly recovery target', `<b>${fmt(state.profile.sleepTarget, 1)} h</b>`)}
           ${settingsRow('Program', 'Current training phase', `<b>${esc(phase)}</b>`)}
           ${settingsRow('Goal', 'Long-term body weight', `<b>${fmt(state.profile.goalWeight, 1)} kg</b>`)}
+          ${settingsRow('Prayer + worship', `${prayerLocationLabel()} / ${prayerMethodLabel()}`, '<button class="btn btn-small btn-ghost" type="button" data-action="deen-settings">Edit</button>')}
         </div>
       </section>
 
@@ -554,7 +558,7 @@ function renderMe() {
         <div class="settings-list">
           ${settingsRow('Install on phone', 'Add Forge to your home screen', `<button class="btn btn-small btn-ghost" type="button" data-action="install">${icon('phone')} Install</button>`)}
           ${settingsRow('Privacy', 'No account, no subscription. Cloud copy is optional and encrypted.', '<b>Local-first</b>')}
-          ${settingsRow('Version', 'Forge personal leveling system', '<b>1.1</b>')}
+          ${settingsRow('Version', 'Forge personal leveling system', '<b>1.2</b>')}
         </div>
       </section>
 

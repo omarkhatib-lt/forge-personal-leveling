@@ -496,8 +496,12 @@ async function importBackup(file) {
       }
     }
 
+    localStorage.removeItem(PRAYER_CACHE_KEY);
+    prayerState.data = null;
+    prayerState.key = '';
     closeModal();
     renderAll();
+    if (prayerLocationReady()) ensurePrayerTimes(true);
     notify('Backup restored.');
   } catch (error) {
     console.error(error);
@@ -509,6 +513,7 @@ async function resetAll() {
   if (!window.confirm('Delete all Forge logs, XP, achievements and photos on this device?')) return;
   if (!window.confirm('This cannot be undone. Export a backup first if you need one. Continue?')) return;
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(PRAYER_CACHE_KEY);
   try {
     await clearPhotos();
   } catch (error) {
