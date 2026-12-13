@@ -271,7 +271,7 @@ function formatCountdown(minutes) {
 
 function nextPrayerText() {
   const next = nextPrayerInfo();
-  if (!next) return 'Set your city';
+  if (!next) return 'Prayer times not set';
   return `${next.tomorrow ? 'Tomorrow ' : ''}${next.label} in ${formatCountdown(next.minutes)}`;
 }
 
@@ -290,6 +290,8 @@ function updateDeenClocks() {
 }
 
 function qiblaBearing(latitude, longitude) {
+  if (latitude === null || latitude === undefined || latitude === '' ||
+      longitude === null || longitude === undefined || longitude === '') return null;
   const lat = Number(latitude);
   const lon = Number(longitude);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
@@ -741,23 +743,26 @@ async function savePrayerSettings(form, coords = null, options = {}) {
   const data = new FormData(form);
   const city = String(data.get('prayerCity') || '').trim();
   const country = String(data.get('prayerCountry') || '').trim();
-  if (!coords && (!city || !country)) {
+  const profile = state.profile;
+  const hasExistingCoords = profile.prayerLat !== null && profile.prayerLon !== null;
+  if (!coords && (!city || !country) && !hasExistingCoords) {
     notify('Enter a city and country, or use current location.', 'red');
     return;
   }
 
-  const profile = state.profile;
-  const sameCity = !options.deviceLocation &&
+  const usingExistingCoords = !coords && (!city || !country) && hasExistingCoords;
+  const sameCity = !options.deviceLocation && !usingExistingCoords &&
     city === profile.prayerCity &&
     country === profile.prayerCountry &&
-    profile.prayerLat !== null &&
-    profile.prayerLon !== null;
+    hasExistingCoords;
 
   let latitude = coords ? Number(coords.latitude) : null;
   let longitude = coords ? Number(coords.longitude) : null;
-  const label = options.deviceLocation ? 'Current location' : `${city}, ${country}`;
+  const label = (options.deviceLocation || usingExistingCoords)
+    ? 'Current location'
+    : `${city}, ${country}`;
 
-  if (!coords && sameCity) {
+  if (!coords && (sameCity || usingExistingCoords)) {
     latitude = Number(profile.prayerLat);
     longitude = Number(profile.prayerLon);
   } else if (!coords) {
@@ -772,8 +777,8 @@ async function savePrayerSettings(form, coords = null, options = {}) {
     }
   }
 
-  profile.prayerCity = options.deviceLocation ? '' : city;
-  profile.prayerCountry = options.deviceLocation ? '' : country;
+  profile.prayerCity = (options.deviceLocation || usingExistingCoords) ? '' : city;
+  profile.prayerCountry = (options.deviceLocation || usingExistingCoords) ? '' : country;
   profile.prayerLat = latitude;
   profile.prayerLon = longitude;
   profile.prayerLabel = label;
