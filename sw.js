@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'forge-v8';
+const CACHE_NAME = 'forge-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -42,13 +42,32 @@ self.addEventListener('fetch', (event) => {
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((response) => {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(new URL('./index.html', self.location).toString(), copy));
           return response;
         })
         .catch(() => caches.match(new URL('./index.html', self.location).toString()))
+    );
+    return;
+  }
+
+  const url = new URL(event.request.url);
+  const networkFirst = url.origin === self.location.origin &&
+    ['script', 'style', 'manifest'].includes(event.request.destination);
+
+  if (networkFirst) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
     );
     return;
   }
