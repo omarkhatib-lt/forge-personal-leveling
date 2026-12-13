@@ -1,7 +1,7 @@
 {
   "name": "Forge — Personal Leveling System",
   "short_name": "Forge",
-  "description": "Private, local-first leveling system for fat loss, strength, worship and daily consistency.",
+  "description": "Private, local-first leveling system for fat loss, strength, worship, tasks and daily life.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

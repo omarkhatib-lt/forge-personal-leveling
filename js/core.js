@@ -168,6 +168,7 @@ function defaultState() {
     achievements: {},
     prs: {},
     weeklyBosses: {},
+    tasks: [],
     settings: {}
   };
 }
@@ -185,6 +186,7 @@ function mergeState(raw) {
     achievements: raw.achievements && typeof raw.achievements === 'object' ? raw.achievements : {},
     prs: raw.prs && typeof raw.prs === 'object' ? raw.prs : {},
     weeklyBosses: raw.weeklyBosses && typeof raw.weeklyBosses === 'object' ? raw.weeklyBosses : {},
+    tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
     settings: raw.settings && typeof raw.settings === 'object' ? raw.settings : {}
   };
 }
@@ -277,10 +279,18 @@ function ensureDay(date = todayKey()) {
       notes: '',
       workout: null,
       deen: defaultDeen(),
+      tasks: {},
+      diary: null,
       updatedAt: Date.now()
     };
   }
   ensureDeen(state.days[date]);
+  if (!state.days[date].tasks || typeof state.days[date].tasks !== 'object') {
+    state.days[date].tasks = {};
+  }
+  if (state.days[date].diary === undefined) {
+    state.days[date].diary = null;
+  }
   return state.days[date];
 }
 
@@ -310,6 +320,8 @@ function hasLog(date) {
   return ['weight', 'calories', 'protein', 'steps', 'water', 'sleep', 'waist', 'bodyFat'].some(
     (key) => day[key] !== null && day[key] !== undefined && day[key] !== ''
   ) || Boolean(day.workout && day.workout.completed) || hasDeenLog(day) ||
+    Boolean(day.tasks && Object.values(day.tasks).some((entry) => entry && entry.done)) ||
+    Boolean(day.diary && day.diary.text && day.diary.text.trim()) ||
     Boolean(day.notes && day.notes.trim());
 }
 

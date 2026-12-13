@@ -15,6 +15,7 @@ function switchView(view) {
     renderDeen();
     if (prayerLocationReady()) ensurePrayerTimes();
   }
+  if (view === 'life') renderLife();
   if (view === 'train') renderTrain();
   if (view === 'progress') {
     renderProgress();
@@ -122,6 +123,27 @@ async function handleAction(action, element) {
       break;
     case 'download-alarms':
       await downloadAlarmCalendar();
+      break;
+    case 'open-task':
+      openTaskModal();
+      break;
+    case 'edit-task':
+      openTaskModal(element.dataset.id);
+      break;
+    case 'toggle-task':
+      toggleTask(element.dataset.id);
+      break;
+    case 'delete-task':
+      archiveTask(element.dataset.id);
+      break;
+    case 'manage-tasks':
+      openManageTasksModal();
+      break;
+    case 'open-diary':
+      openDiaryModal(element.dataset.date || todayKey());
+      break;
+    case 'regenerate-diary':
+      regenerateDiary(element.dataset.date || todayKey());
       break;
     default:
       break;

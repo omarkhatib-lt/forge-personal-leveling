@@ -153,6 +153,14 @@ function mergeDay(left, right) {
   if (left.workout && right.workout) result.workout = newer.workout;
   else result.workout = left.workout || right.workout || null;
   result.deen = mergeDeen(left.deen, right.deen);
+  result.tasks = {
+    ...(left.tasks || {}),
+    ...(right.tasks || {}),
+    ...(newer.tasks || {})
+  };
+  const leftDiaryAt = Number(left.diary && left.diary.updatedAt) || 0;
+  const rightDiaryAt = Number(right.diary && right.diary.updatedAt) || 0;
+  result.diary = rightDiaryAt > leftDiaryAt ? right.diary : (left.diary || right.diary || null);
   return result;
 }
 
@@ -185,6 +193,18 @@ function mergeMeasurements(leftList, rightList) {
     map.set(entry.date, result);
   });
   return [...map.values()].sort((left, right) => left.date.localeCompare(right.date));
+}
+
+function mergeTasks(leftTasks, rightTasks) {
+  const map = new Map();
+  [...(leftTasks || []), ...(rightTasks || [])].forEach((task) => {
+    if (!task || !task.id) return;
+    const existing = map.get(task.id);
+    if (!existing || Number(task.updatedAt || 0) > Number(existing.updatedAt || 0)) {
+      map.set(task.id, task);
+    }
+  });
+  return [...map.values()].sort((left, right) => Number(left.createdAt || 0) - Number(right.createdAt || 0));
 }
 
 function mergeStates(local, remote) {
@@ -229,6 +249,7 @@ function mergeStates(local, remote) {
     achievements,
     prs,
     weeklyBosses,
+    tasks: mergeTasks(left.tasks, right.tasks),
     settings: {
       ...right.settings,
       ...left.settings,

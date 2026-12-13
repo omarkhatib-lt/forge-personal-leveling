@@ -5,6 +5,7 @@ const ALARM_CALENDAR_DAYS = 90;
 let prayerAlertTimer = null;
 let dhikrAlertTimer = null;
 let quranAlertTimer = null;
+let taskAlertTimers = [];
 
 function notificationPermission() {
   if (!('Notification' in window)) return 'unsupported';
@@ -27,7 +28,7 @@ function reminderCardHTML() {
         <h3>Reminders</h3>
         <span class="phase-pill" style="${permission === 'granted' ? '' : 'border-color:var(--line);background:rgba(255,255,255,.04);color:var(--faint)'}">${reminderStatusLabel()}</span>
       </div>
-      <p class="helper">Prayer, dhikr and Qur'an alerts. Browser alerts work while Forge is open; the 90-day calendar file gives you real phone alarms even when Forge is closed.</p>
+      <p class="helper">Prayer, dhikr, Qur'an and task alerts. Browser alerts work while Forge is open; the 90-day calendar file gives you real phone alarms even when Forge is closed.</p>
       <div class="deen-actions" style="margin-top:12px">
         <button class="btn btn-small btn-primary" type="button" data-action="reminder-settings">Set alarms</button>
         <button class="btn btn-small btn-ghost" type="button" data-action="download-alarms">Calendar alarms</button>
@@ -91,7 +92,7 @@ function openReminderSettingsModal() {
           </div>
         </div>
         <div class="divider"></div>
-        <p class="helper"><b style="color:var(--text)">Reliable phone alarms:</b> download the 90-day calendar and import it into your phone's calendar. It creates prayer events plus daily dhikr and Qur'an reminders with alarms. Re-download when you travel or after 90 days.</p>
+        <p class="helper"><b style="color:var(--text)">Reliable phone alarms:</b> download the 90-day calendar and import it into your phone's calendar. It creates prayer events plus dhikr, Qur'an and timed task reminders with alarms. Re-download when you travel or after 90 days.</p>
         <button class="btn btn-ghost btn-wide" type="button" data-action="download-alarms">Download 90-day alarm calendar</button>
       </form>
     `,
@@ -216,11 +217,33 @@ function scheduleDailyAlert(kind, timeString, title, body) {
   }, delay);
 }
 
+function scheduleTaskAlerts() {
+  taskAlertTimers.forEach((timer) => clearTimeout(timer));
+  taskAlertTimers = [];
+  if (notificationPermission() !== 'granted') return;
+  const dateKey = todayKey();
+  visibleTasks(dateKey).forEach((task) => {
+    if (!task.reminderTime || taskDoneOn(task, dateKey)) return;
+    const [hours, minutes] = String(task.reminderTime).split(':').map(Number);
+    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return;
+    const target = new Date();
+    target.setHours(hours, minutes, 0, 0);
+    if (target.getTime() <= Date.now()) return;
+    const timer = setTimeout(() => {
+      showLocalNotification('Task — Forge', task.title, `task-${task.id}`);
+    }, target.getTime() - Date.now());
+    taskAlertTimers.push(timer);
+  });
+}
+
 function scheduleAllReminders() {
   clearTimeout(prayerAlertTimer);
   clearTimeout(dhikrAlertTimer);
   clearTimeout(quranAlertTimer);
+  taskAlertTimers.forEach((timer) => clearTimeout(timer));
+  taskAlertTimers = [];
   if (notificationPermission() !== 'granted') return;
+  scheduleTaskAlerts();
   const profile = state.profile;
   if (profile.prayerAlerts) scheduleNextPrayerAlert();
   if (profile.dhikrAlerts) {
@@ -351,37 +374,93 @@ function buildRecurringEvent(uid, summary, timeString, days) {
   ];
 }
 
+function buildWeeklyTaskEvent(task, days) {
+  if (!task.reminderTime) return [];
+  const [hours, minutes] = String(task.reminderTime).split(':').map(Number);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return [];
+  const target = new Date();
+  target.setHours(hours, minutes, 0, 0);
+  const desired = Number(task.weekday);
+  const diff = (desired - target.getDay() + 7) % 7;
+  target.setDate(target.getDate() + diff);
+  if (target.getTime() <= Date.now()) target.setDate(target.getDate() + 7);
+  const end = new Date(target.getTime() + 15 * 60000);
+  return [
+    'BEGIN:VEVENT',
+    `UID:forge-task-${task.id}@forge`,
+    `DTSTAMP:${formatUtc(new Date())}`,
+    `DTSTART:${formatFloating(target)}`,
+    `DTEND:${formatFloating(end)}`,
+    `RRULE:FREQ=WEEKLY;COUNT=${Math.max(1, Math.ceil(days / 7))}`,
+    `SUMMARY:${icsEscape(`${task.title} — Forge`)}`,
+    `DESCRIPTION:${icsEscape('Forge task reminder.')}`,
+    'BEGIN:VALARM',
+    'TRIGGER:PT0M',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${icsEscape(task.title)}`,
+    'END:VALARM',
+    'END:VEVENT'
+  ];
+}
+
+function buildOnceTaskEvent(task, startDate, endDate) {
+  if (!task.reminderTime || !task.dueDate) return [];
+  const due = new Date(`${task.dueDate}T00:00:00`);
+  if (due < startDate || due > endDate) return [];
+  const [hours, minutes] = String(task.reminderTime).split(':').map(Number);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return [];
+  const target = new Date(`${task.dueDate}T${pad2(hours)}:${pad2(minutes)}:00`);
+  const end = new Date(target.getTime() + 15 * 60000);
+  return [
+    'BEGIN:VEVENT',
+    `UID:forge-task-${task.id}@forge`,
+    `DTSTAMP:${formatUtc(new Date())}`,
+    `DTSTART:${formatFloating(target)}`,
+    `DTEND:${formatFloating(end)}`,
+    `SUMMARY:${icsEscape(`${task.title} — Forge`)}`,
+    `DESCRIPTION:${icsEscape('Forge task reminder.')}`,
+    'BEGIN:VALARM',
+    'TRIGGER:PT0M',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${icsEscape(task.title)}`,
+    'END:VALARM',
+    'END:VEVENT'
+  ];
+}
+
 async function buildAlarmCalendar() {
   const profile = state.profile;
-  if (!profile.prayerAlerts && !profile.dhikrAlerts && !profile.quranAlerts) {
+  const taskReminders = activeTasks().filter((task) => task.reminderTime && !task.archived);
+  if (!profile.prayerAlerts && !profile.dhikrAlerts && !profile.quranAlerts && !taskReminders.length) {
     throw new Error('Enable at least one reminder first.');
   }
-  if (!prayerLocationReady()) throw new Error('Set a prayer location first.');
-
   const start = new Date();
   start.setHours(0, 0, 0, 0);
   const end = new Date(start);
   end.setDate(end.getDate() + ALARM_CALENDAR_DAYS - 1);
-  const monthKeys = [];
-  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
-  while (cursor <= end) {
-    const key = `${cursor.getFullYear()}-${cursor.getMonth() + 1}`;
-    if (!monthKeys.includes(key)) monthKeys.push(key);
-    cursor.setMonth(cursor.getMonth() + 1);
-  }
 
   const dayMap = new Map();
-  for (const key of monthKeys) {
-    const [year, month] = key.split('-').map(Number);
-    const data = await fetchAladhanMonth(year, month);
-    data.forEach((day) => {
-      const dateKey = parseAladhanDate(day.date && day.date.gregorian ? day.date.gregorian.date : '');
-      if (!dateKey) return;
-      const dayTime = new Date(`${dateKey}T00:00:00`).getTime();
-      if (dayTime >= start.getTime() && dayTime <= end.getTime()) {
-        dayMap.set(dateKey, day);
-      }
-    });
+  if (profile.prayerAlerts) {
+    if (!prayerLocationReady()) throw new Error('Set a prayer location first.');
+    const monthKeys = [];
+    const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+    while (cursor <= end) {
+      const key = `${cursor.getFullYear()}-${cursor.getMonth() + 1}`;
+      if (!monthKeys.includes(key)) monthKeys.push(key);
+      cursor.setMonth(cursor.getMonth() + 1);
+    }
+    for (const key of monthKeys) {
+      const [year, month] = key.split('-').map(Number);
+      const data = await fetchAladhanMonth(year, month);
+      data.forEach((day) => {
+        const dateKey = parseAladhanDate(day.date && day.date.gregorian ? day.date.gregorian.date : '');
+        if (!dateKey) return;
+        const dayTime = new Date(`${dateKey}T00:00:00`).getTime();
+        if (dayTime >= start.getTime() && dayTime <= end.getTime()) {
+          dayMap.set(dateKey, day);
+        }
+      });
+    }
   }
 
   const days = [...dayMap.keys()].sort();
@@ -436,11 +515,26 @@ async function buildAlarmCalendar() {
   if (profile.quranAlerts) {
     lines.push(...buildRecurringEvent(
       'forge-quran',
-      'Qur\'an — Forge',
+      'Qur\'an - Forge',
       profile.quranAlertTime || '06:30',
       ALARM_CALENDAR_DAYS
     ));
   }
+
+  taskReminders.forEach((task) => {
+    if (task.repeat === 'daily') {
+      lines.push(...buildRecurringEvent(
+        `forge-task-${task.id}`,
+        `${task.title} — Forge`,
+        task.reminderTime,
+        ALARM_CALENDAR_DAYS
+      ));
+    } else if (task.repeat === 'weekly') {
+      lines.push(...buildWeeklyTaskEvent(task, ALARM_CALENDAR_DAYS));
+    } else if (task.repeat === 'once' && !task.completedAt) {
+      lines.push(...buildOnceTaskEvent(task, start, end));
+    }
+  });
 
   lines.push('END:VCALENDAR');
   return lines.map(foldIcsLine).join('\r\n') + '\r\n';

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'forge-v11';
+const CACHE_NAME = 'forge-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const ASSETS = [
   './js/deen.js',
   './js/ayah.js',
   './js/reminders.js',
+  './js/life.js',
   './js/ui-render.js',
   './js/modals.js',
   './js/app.js'

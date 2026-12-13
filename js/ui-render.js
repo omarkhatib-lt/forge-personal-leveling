@@ -4,6 +4,7 @@ function renderAll() {
   renderHeader();
   renderToday();
   renderDeen();
+  renderLife();
   renderTrain();
   renderProgress();
   renderMe();
@@ -199,6 +200,7 @@ function renderToday() {
       ${levelCardHTML()}
       ${deenTodayCardHTML()}
       ${dailyAyahCardHTML(true)}
+      ${lifeTodayCardHTML()}
       <div class="section-head">
         <h3>Quick log</h3>
         <button class="btn btn-small btn-ghost" type="button" data-log="checkin">Full check-in</button>
@@ -559,7 +561,7 @@ function renderMe() {
         <div class="settings-list">
           ${settingsRow('Install on phone', 'Add Forge to your home screen', `<button class="btn btn-small btn-ghost" type="button" data-action="install">${icon('phone')} Install</button>`)}
           ${settingsRow('Privacy', 'No account, no subscription. Cloud copy is optional and encrypted.', '<b>Local-first</b>')}
-          ${settingsRow('Version', 'Forge personal leveling system', '<b>1.3</b>')}
+          ${settingsRow('Version', 'Forge personal leveling system', '<b>1.4</b>')}
         </div>
       </section>
 
