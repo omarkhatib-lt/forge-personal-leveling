@@ -208,7 +208,7 @@ function renderToday() {
       <section class="card card-pad"><div class="quest-list">${questsHTML()}</div></section>
       ${bossHTML(getBoss())}
       ${nextWorkoutHTML(today)}
-      <p class="about">Every logged set, quest, personal record and boss adds XP. Your data stays on this device.</p>
+      <p class="about">Every logged set, quest, personal record and boss adds XP. Your data is local-first; cloud copy is optional and encrypted.</p>
     </div>
   `;
 }
@@ -538,6 +538,8 @@ function renderMe() {
         </div>
       </section>
 
+      ${cloudSyncCardHTML()}
+
       <section class="card settings-card">
         <div class="section-head"><h3>Data and backup</h3></div>
         <div class="settings-list">
@@ -551,7 +553,7 @@ function renderMe() {
         <div class="section-head"><h3>App</h3></div>
         <div class="settings-list">
           ${settingsRow('Install on phone', 'Add Forge to your home screen', `<button class="btn btn-small btn-ghost" type="button" data-action="install">${icon('phone')} Install</button>`)}
-          ${settingsRow('Privacy', 'No account, no cloud, no subscription', '<b>Local only</b>')}
+          ${settingsRow('Privacy', 'No account, no subscription. Cloud copy is optional and encrypted.', '<b>Local-first</b>')}
           ${settingsRow('Version', 'Forge personal leveling system', '<b>1.0</b>')}
         </div>
       </section>

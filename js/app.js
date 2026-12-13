@@ -57,6 +57,21 @@ async function handleAction(action, element) {
     case 'delete-photo':
       await deletePhotoById(element.dataset.id);
       break;
+    case 'cloud-sync':
+      openCloudSyncModal();
+      break;
+    case 'create-sync-key':
+      await createCloudSyncKey();
+      break;
+    case 'sync-now':
+      await syncNow();
+      break;
+    case 'copy-sync-key':
+      await copyCloudSyncKey();
+      break;
+    case 'disable-cloud':
+      disableCloudSync();
+      break;
     default:
       break;
   }
@@ -113,6 +128,7 @@ async function handleGlobalChange(event) {
     const field = target.dataset.field;
     const value = toNumber(target.value);
     set[field] = value === null ? '' : value;
+    day.updatedAt = Date.now();
     saveState();
     return;
   }
@@ -157,6 +173,9 @@ function init() {
   switchView('today');
   if (!state.initialized) {
     setTimeout(() => openSetupModal(), 320);
+  }
+  if (state.settings.syncKey) {
+    setTimeout(() => syncNow({ silent: true }), 900);
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {

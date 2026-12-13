@@ -174,6 +174,7 @@ function handleLogSubmit(kind, form) {
     if (value !== null) day[key] = value;
   });
   if (data.has('notes')) day.notes = String(data.get('notes') || '').trim();
+  day.updatedAt = Date.now();
   if (day.weight !== null || day.waist !== null || day.bodyFat !== null) {
     recordMeasurement(todayKey(), {
       weight: day.weight,
@@ -224,7 +225,7 @@ function openSetupModal() {
         ${inputField('Sleep', 'sleepTarget', profile.sleepTarget, { unit: 'hours', step: '0.5', min: 4, max: 12 })}
       </div>
       <p class="helper">${onboarding
-        ? 'This creates a private profile on this device. No account, no cloud, no subscription. Your starting weight becomes the anchor for every change.'
+        ? 'This creates a private profile on this device. No account, no subscription. Cloud copy is optional and encrypted. Your starting weight becomes the anchor for every change.'
         : 'Adjust targets after 3 weeks using your weekly average. A 0.5-0.8 kg loss per week is the goal.'}</p>
     </form>
   `;
@@ -265,6 +266,7 @@ function saveProfile(form, onboarding) {
   };
   state.profile = next;
   state.initialized = true;
+  state.settings.profileUpdatedAt = Date.now();
 
   if (onboarding) {
     const today = todayKey();

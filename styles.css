@@ -1711,6 +1711,34 @@ main {
   color: var(--red);
 }
 
+/* Cloud sync key */
+.sync-key-box {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgba(201, 255, 77, 0.18);
+  border-radius: 14px;
+  background: rgba(201, 255, 77, 0.055);
+}
+
+.sync-key-box span {
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.sync-key-box code {
+  color: var(--lime);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 /* Segmented metric control */
 .segmented {
   display: inline-flex;

@@ -46,6 +46,7 @@ const ICONS = {
   download: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>',
   upload: '<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 21h16"/></svg>',
   phone: '<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.5 4.5 4.5 0 0 0 7 18Z"/></svg>',
   info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>'
 };
 
@@ -186,6 +187,7 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (typeof scheduleCloudSync === 'function') scheduleCloudSync();
   } catch (error) {
     console.error('Could not save Forge state.', error);
     notify('Could not save. Storage may be full.', 'red');
@@ -205,7 +207,8 @@ function ensureDay(date = todayKey()) {
       waist: null,
       bodyFat: null,
       notes: '',
-      workout: null
+      workout: null,
+      updatedAt: Date.now()
     };
   }
   return state.days[date];
@@ -287,6 +290,7 @@ function recordMeasurement(date, values) {
     state.measurements.push(entry);
   }
   Object.assign(entry, clean);
+  entry.updatedAt = Date.now();
 }
 
 function notify(message, type = '') {

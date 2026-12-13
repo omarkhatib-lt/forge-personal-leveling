@@ -175,6 +175,7 @@ function startWorkout(programId) {
     return;
   }
   day.workout = createWorkout(program);
+  day.updatedAt = Date.now();
   saveState();
   renderAll();
   openWorkoutModal();
@@ -187,6 +188,7 @@ function restartWorkout() {
   if (!program) return;
   if (!window.confirm('Start this workout again with fresh sets?')) return;
   day.workout = createWorkout(program);
+  day.updatedAt = Date.now();
   saveState();
   renderAll();
   openWorkoutModal();
@@ -251,6 +253,7 @@ function toggleSet(exerciseIndex, setIndex) {
       }
     }
   }
+  day.updatedAt = Date.now();
   saveState();
   openWorkoutModal(true);
 }
@@ -263,6 +266,7 @@ function addSet(exerciseIndex) {
   if (!exercise) return;
   const previous = exercise.sets[exercise.sets.length - 1] || { weight: '', reps: '' };
   exercise.sets.push({ weight: previous.weight || '', reps: previous.reps || '', done: false });
+  day.updatedAt = Date.now();
   saveState();
   openWorkoutModal(true);
 }
@@ -275,6 +279,7 @@ function finishWorkout() {
   if (!doneSets && !window.confirm('No sets are marked done. Finish this workout anyway?')) return;
   day.workout.completed = true;
   day.workout.completedAt = new Date().toISOString();
+  day.updatedAt = Date.now();
   closeModal();
   switchView('train');
   commit('Workout complete. Strength logged.');
