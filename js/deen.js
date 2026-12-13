@@ -188,6 +188,7 @@ async function ensurePrayerTimes(force = false) {
     prayerState.error = '';
     writePrayerCache(key, data);
     updateDeenClocks();
+    if (typeof scheduleNextPrayerAlert === 'function') scheduleNextPrayerAlert();
     if (currentView === 'deen') renderDeen();
     if (currentView === 'today') renderToday();
     return data;
@@ -412,6 +413,10 @@ function renderDeen() {
           <p class="helper">Suhoor ends at Fajr and iftar is at Maghrib on the calculated times. Confirm the local moon sighting with your masjid.</p>
         </section>
       ` : ''}
+
+      ${dailyAyahCardHTML()}
+
+      ${reminderCardHTML()}
 
       <div class="section-head"><h3>Prayers</h3><p>${done} / 5</p></div>
       <section class="card card-pad">

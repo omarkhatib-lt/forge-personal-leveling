@@ -104,6 +104,25 @@ async function handleAction(action, element) {
     case 'use-my-location':
       useMyLocationForPrayer();
       break;
+    case 'ayah-load':
+    case 'ayah-refresh':
+      await ensureDailyAyah(true);
+      break;
+    case 'ayah-wallpaper':
+      await generateAyahWallpaper();
+      break;
+    case 'reminder-settings':
+      openReminderSettingsModal();
+      break;
+    case 'enable-notifications':
+      await enableBrowserNotifications();
+      break;
+    case 'test-notification':
+      await testNotification();
+      break;
+    case 'download-alarms':
+      await downloadAlarmCalendar();
+      break;
     default:
       break;
   }
@@ -198,22 +217,30 @@ function bindEvents() {
     deferredInstallPrompt = event;
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.settings.syncKey) {
-      setTimeout(() => syncNow({ silent: true }), 500);
-    }
+    if (document.visibilityState !== 'visible') return;
+    if (state.settings.syncKey) setTimeout(() => syncNow({ silent: true }), 500);
+    if (notificationPermission() === 'granted') scheduleAllReminders();
   });
   window.addEventListener('online', () => {
     if (state.settings.syncKey) syncNow({ silent: true });
+    if (notificationPermission() === 'granted') scheduleAllReminders();
   });
 }
 
 function init() {
   bindEvents();
   hydratePrayerCache();
+  hydrateDailyAyah();
   renderAll();
   switchView('today');
   if (prayerLocationReady()) {
     setTimeout(() => ensurePrayerTimes(), 700);
+  }
+  if (!dailyAyahState.data) {
+    setTimeout(() => ensureDailyAyah(), 900);
+  }
+  if (notificationPermission() === 'granted') {
+    setTimeout(() => scheduleAllReminders(), 1200);
   }
   setInterval(() => {
     updateDeenClocks();

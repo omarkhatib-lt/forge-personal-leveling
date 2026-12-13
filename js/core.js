@@ -25,7 +25,13 @@ const DEFAULT_PROFILE = {
   asrSchool: 0,
   quranTarget: 4,
   dhikrTarget: 100,
-  ramadanMode: false
+  ramadanMode: false,
+  prayerAlerts: true,
+  prayerAlertOffset: 0,
+  dhikrAlerts: true,
+  dhikrAlertTime: '20:00',
+  quranAlerts: true,
+  quranAlertTime: '06:30'
 };
 
 const RANKS = [

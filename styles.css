@@ -2038,6 +2038,40 @@ main {
   margin-top: 3px;
 }
 
+/* Daily ayah */
+.ayah-card {
+  border-color: rgba(201, 255, 77, 0.16);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(201, 255, 77, 0.075), transparent 16rem),
+    var(--panel);
+}
+
+.ayah-arabic {
+  margin-top: 6px;
+  color: var(--text);
+  font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", "Geeza Pro", serif;
+  font-size: 23px;
+  line-height: 2;
+  text-align: right;
+  word-spacing: 0.08em;
+}
+
+.ayah-translation {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.ayah-ref {
+  margin-top: 9px;
+  color: var(--lime);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* Cloud sync key */
 .sync-key-box {
   display: grid;

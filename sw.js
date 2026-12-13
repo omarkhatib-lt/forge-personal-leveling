@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'forge-v9';
+const CACHE_NAME = 'forge-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,8 @@ const ASSETS = [
   './js/charts.js',
   './js/sync.js',
   './js/deen.js',
+  './js/ayah.js',
+  './js/reminders.js',
   './js/ui-render.js',
   './js/modals.js',
   './js/app.js'
@@ -82,6 +84,17 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       });
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const existing = clients.find((client) => client.url.startsWith(self.registration.scope));
+      if (existing) return existing.focus();
+      return self.clients.openWindow(self.registration.scope);
     })
   );
 });
