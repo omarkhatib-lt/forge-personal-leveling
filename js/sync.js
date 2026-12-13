@@ -348,6 +348,7 @@ function cloudSyncCardHTML() {
       <div class="settings-list">
         ${settingsRow('Phone + PC', key ? 'Encrypted logs synced between devices' : 'Keep the same logs on phone and PC', `<button class="btn btn-small ${key ? 'btn-ghost' : 'btn-primary'}" type="button" data-action="cloud-sync">${key ? 'Manage' : 'Set up'}</button>`)}
         ${key ? settingsRow('Last sync', state.settings.lastSyncStatus === 'error' ? 'Last attempt failed. Retries on next edit.' : 'Private and encrypted', `<b>${esc(lastSyncLabel())}</b>`) : ''}
+        ${key ? settingsRow('Sync now', 'Pull, merge and push changes', '<button class="btn btn-small btn-ghost" type="button" data-action="sync-now">Sync</button>') : ''}
       </div>
     </section>
   `;
@@ -361,13 +362,13 @@ function openCloudSyncModal() {
       eyebrow: 'PHONE + PC',
       body: `
         <div class="stack-sm">
-          <p class="helper">Cloud copy keeps your logs on your phone and PC without an account. Forge encrypts the data on this device with a key only you hold, then stores only the encrypted blob. The server cannot read it.</p>
+          <p class="helper">Cloud copy keeps your logs on your phone and PC without an account. Forge encrypts the data on this device with a key only you hold, then stores only the encrypted blob in a free Firebase database. The server cannot read it.</p>
           <button class="btn btn-primary btn-wide" type="button" data-action="create-sync-key">Create new sync key</button>
           <div class="divider"></div>
           <form id="join-sync-form" class="form-grid">
             <div class="field">
               <label for="sync-key-input">Already have a sync key?</label>
-              <input id="sync-key-input" name="syncKey" type="text" autocomplete="off" spellcheck="false" placeholder="FRG-...">
+              <input id="sync-key-input" name="syncKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="FRG-...">
             </div>
             <button class="btn btn-ghost btn-wide" type="submit">Join with key</button>
           </form>

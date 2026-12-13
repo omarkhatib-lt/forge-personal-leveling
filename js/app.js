@@ -165,6 +165,14 @@ function bindEvents() {
     event.preventDefault();
     deferredInstallPrompt = event;
   });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.settings.syncKey) {
+      setTimeout(() => syncNow({ silent: true }), 500);
+    }
+  });
+  window.addEventListener('online', () => {
+    if (state.settings.syncKey) syncNow({ silent: true });
+  });
 }
 
 function init() {

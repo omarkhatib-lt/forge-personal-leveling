@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'forge-v4';
+const CACHE_NAME = 'forge-v5';
 const ASSETS = [
   './',
   './index.html',

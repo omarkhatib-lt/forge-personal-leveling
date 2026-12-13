@@ -554,7 +554,7 @@ function renderMe() {
         <div class="settings-list">
           ${settingsRow('Install on phone', 'Add Forge to your home screen', `<button class="btn btn-small btn-ghost" type="button" data-action="install">${icon('phone')} Install</button>`)}
           ${settingsRow('Privacy', 'No account, no subscription. Cloud copy is optional and encrypted.', '<b>Local-first</b>')}
-          ${settingsRow('Version', 'Forge personal leveling system', '<b>1.0</b>')}
+          ${settingsRow('Version', 'Forge personal leveling system', '<b>1.1</b>')}
         </div>
       </section>
 
